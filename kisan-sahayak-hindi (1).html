@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<title>किसान सहायक — किसानों का साथी</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700&family=Hind:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --forest:#1F3D2B;
+    --leaf:#4C9A5A;
+    --leaf-light:#DCEEE0;
+    --wheat:#D9A441;
+    --wheat-light:#FBF0DA;
+    --sky:#3E7FC1;
+    --sky-light:#DFEBF7;
+    --soil:#95602F;
+    --soil-light:#F1E2D2;
+    --cream:#F7F4EC;
+    --paper:#FFFFFF;
+    --ink:#233028;
+    --ink-soft:#5E6B62;
+    --line:#E4DFD0;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Hind',sans-serif;
+    background:#E9E4D4;
+    color:var(--ink);
+    display:flex;
+    justify-content:center;
+    padding:32px 12px;
+  }
+  .device{
+    width:390px;
+    background:var(--cream);
+    border-radius:36px;
+    border:10px solid #14201A;
+    overflow:hidden;
+    box-shadow:0 30px 60px rgba(20,32,26,0.35);
+    min-height:840px;
+    display:flex;
+    flex-direction:column;
+    position:relative;
+  }
+  .notch{
+    position:absolute;top:0;left:50%;transform:translateX(-50%);
+    width:120px;height:22px;background:#14201A;border-radius:0 0 14px 14px;z-index:20;
+  }
+  .lang-tag{
+    position:absolute;top:14px;right:16px;z-index:15;
+    background:rgba(255,255,255,0.16);border:1px solid rgba(255,255,255,0.3);
+    color:#fff;font-size:10.5px;font-weight:700;padding:4px 10px;border-radius:20px;
+    font-family:'Hind',sans-serif;
+  }
+  .app-header{
+    background:var(--forest);
+    color:#fff;
+    padding:34px 22px 22px;
+    position:relative;
+  }
+  .greet-row{display:flex;justify-content:space-between;align-items:flex-start;margin-top:10px;}
+  .greet-eyebrow{font-size:12px;letter-spacing:.02em;color:#9DC3A6;margin:0 0 4px;font-weight:600;}
+  .greet-name{font-family:'Baloo 2',sans-serif;font-size:25px;font-weight:600;margin:0;}
+  .weather-chip{
+    background:rgba(255,255,255,0.1);
+    border:1px solid rgba(255,255,255,0.18);
+    border-radius:14px;
+    padding:8px 12px;
+    text-align:right;
+    min-width:78px;
+  }
+  .weather-chip .temp{font-family:'JetBrains Mono',monospace;font-size:17px;font-weight:700;display:block;}
+  .weather-chip .cond{font-size:10.5px;color:#C9DDCB;}
+
+  .voice-wrap{display:flex;flex-direction:column;align-items:center;padding:26px 0 6px;}
+  .orb-ring{width:118px;height:118px;border-radius:50%;position:relative;display:flex;align-items:center;justify-content:center;}
+  .orb-ring::before, .orb-ring::after{
+    content:'';position:absolute;border-radius:50%;border:1px solid rgba(255,255,255,0.25);
+  }
+  .orb-ring::before{width:100%;height:100%;}
+  .orb-ring::after{width:130%;height:130%;border-color:rgba(255,255,255,0.12);}
+  .orb-ring.listening::before{animation:pulse 1.4s ease-out infinite;}
+  .orb-ring.listening::after{animation:pulse 1.4s ease-out .35s infinite;}
+  @keyframes pulse{0%{transform:scale(0.85);opacity:1;}100%{transform:scale(1.5);opacity:0;}}
+  .orb-btn{
+    width:78px;height:78px;border-radius:50%;
+    background:linear-gradient(180deg,var(--leaf) 0%,#3D8149 100%);
+    border:none;color:#fff;display:flex;align-items:center;justify-content:center;
+    cursor:pointer;box-shadow:0 8px 18px rgba(0,0,0,0.28);
+  }
+  .orb-btn svg{width:30px;height:30px;}
+  .voice-label{margin-top:12px;font-size:14px;color:#CFE3D2;text-align:center;font-weight:500;}
+  .voice-label b{color:#fff;font-weight:700;}
+  .voice-answer{
+    margin:12px 22px 0;background:rgba(255,255,255,0.09);border:1px solid rgba(255,255,255,0.15);
+    border-radius:12px;padding:11px 14px;font-size:14px;color:#EAF3EA;display:none;line-height:1.6;
+  }
+  .voice-answer.show{display:block;}
+
+  .app-body{flex:1;padding:20px 20px 90px;overflow-y:auto;}
+  .section-title{font-family:'Baloo 2',sans-serif;font-size:18px;font-weight:600;margin:0 0 12px;color:var(--forest);}
+
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:24px;}
+  .card{
+    background:var(--paper);border:1px solid var(--line);border-radius:16px;
+    padding:16px 14px;cursor:pointer;transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .card:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(31,61,43,0.12);}
+  .card .icon-badge{
+    width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:10px;
+  }
+  .card h4{margin:0 0 4px;font-size:15px;font-weight:600;color:var(--ink);}
+  .card p{margin:0;font-size:12px;color:var(--ink-soft);line-height:1.5;}
+
+  .badge-disease{background:var(--leaf-light);color:var(--leaf);}
+  .badge-weather{background:var(--sky-light);color:var(--sky);}
+  .badge-fert{background:var(--soil-light);color:var(--soil);}
+  .badge-market{background:var(--wheat-light);color:#A9781F;}
+
+  .tip-strip{
+    background:var(--forest);color:#fff;border-radius:14px;padding:14px 16px;font-size:13.5px;
+    display:flex;gap:10px;align-items:flex-start;line-height:1.6;
+  }
+  .tip-strip b{color:var(--wheat);}
+
+  .screen{display:none;}
+  .screen.active{display:block;}
+  .back-row{display:flex;align-items:center;gap:10px;margin-bottom:16px;cursor:pointer;color:var(--forest);font-weight:600;font-size:15px;}
+  .back-row svg{width:18px;height:18px;}
+
+  .upload-box{
+    border:2px dashed #BFD3C4;border-radius:16px;background:var(--leaf-light);
+    padding:28px 16px;text-align:center;margin-bottom:16px;
+  }
+  .upload-box svg{width:34px;height:34px;color:var(--leaf);margin-bottom:8px;}
+  .upload-box p{margin:0 0 12px;font-size:13.5px;color:var(--ink-soft);line-height:1.5;}
+  .btn-primary{
+    background:var(--leaf);color:#fff;border:none;border-radius:10px;padding:11px 20px;
+    font-size:14.5px;font-weight:600;cursor:pointer;font-family:'Hind',sans-serif;
+  }
+  .result-card{
+    background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px;display:none;
+  }
+  .result-card.show{display:block;}
+  .result-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+  .result-head h4{margin:0;font-size:16px;color:var(--ink);font-weight:600;}
+  .sev-tag{font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:20px;background:#FDEBE4;color:#B5462A;}
+  .result-card p{font-size:13.5px;color:var(--ink-soft);line-height:1.6;margin:4px 0;}
+  .conf-bar{height:6px;background:var(--line);border-radius:4px;overflow:hidden;margin:8px 0 10px;}
+  .conf-fill{height:100%;background:var(--leaf);width:0%;transition:width .8s ease;}
+
+  .weather-hero{
+    background:linear-gradient(160deg,var(--sky) 0%,#2E6CA8 100%);color:#fff;border-radius:16px;
+    padding:20px;margin-bottom:16px;
+  }
+  .weather-hero .big-temp{font-family:'JetBrains Mono',monospace;font-size:40px;font-weight:700;line-height:1;}
+  .weather-hero .desc{font-size:13.5px;color:#DCEBF9;margin-top:4px;}
+  .fday-row{display:flex;justify-content:space-between;margin-top:16px;}
+  .fday{text-align:center;font-size:12px;color:#DCEBF9;}
+  .fday .d{font-weight:600;color:#fff;margin-bottom:4px;}
+  .advice-list .adv-item{
+    display:flex;gap:10px;background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:12px;margin-bottom:10px;
+  }
+  .adv-item .dot{width:8px;height:8px;border-radius:50%;background:var(--sky);margin-top:6px;flex-shrink:0;}
+  .adv-item p{margin:0;font-size:13.5px;color:var(--ink-soft);line-height:1.6;}
+  .adv-item b{color:var(--ink);}
+
+  .field-row{margin-bottom:14px;}
+  .field-row label{display:block;font-size:13px;font-weight:600;color:var(--ink);margin-bottom:6px;}
+  select{
+    width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);
+    background:var(--paper);font-size:14px;font-family:'Hind',sans-serif;color:var(--ink);
+  }
+  .fert-result{background:var(--soil-light);border-radius:14px;padding:16px;margin-top:16px;display:none;}
+  .fert-result.show{display:block;}
+  .fert-result h4{margin:0 0 10px;color:var(--soil);font-size:15px;font-weight:600;}
+  .npk-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px;}
+  .npk-box{background:#fff;border-radius:10px;padding:10px 6px;text-align:center;}
+  .npk-box .val{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:16px;color:var(--soil);}
+  .npk-box .lab{font-size:10.5px;color:var(--ink-soft);margin-top:2px;}
+  .fert-result p{font-size:13px;color:#6B4E30;line-height:1.6;margin:0;}
+
+  .price-tabs{display:flex;gap:8px;margin-bottom:14px;}
+  .ptab{flex:1;text-align:center;padding:9px 4px;border-radius:10px;background:var(--paper);border:1px solid var(--line);font-size:13px;font-weight:600;cursor:pointer;color:var(--ink-soft);}
+  .ptab.active{background:var(--wheat);border-color:var(--wheat);color:#4A3208;}
+  .price-card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px;}
+  .price-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px;}
+  .price-now{font-family:'JetBrains Mono',monospace;font-size:26px;font-weight:700;color:var(--ink);}
+  .price-change{font-size:12.5px;font-weight:700;color:#2E8B4F;background:#E4F5E9;padding:3px 8px;border-radius:20px;}
+  .price-sub{font-size:12.5px;color:var(--ink-soft);margin-bottom:14px;}
+  .chart-row{display:flex;align-items:flex-end;gap:6px;height:70px;margin-bottom:8px;}
+  .bar{flex:1;background:var(--wheat-light);border-radius:4px 4px 0 0;position:relative;}
+  .bar.up{background:var(--wheat);}
+  .chart-days{display:flex;gap:6px;}
+  .chart-days span{flex:1;text-align:center;font-size:10.5px;color:var(--ink-soft);}
+  .forecast-note{margin-top:14px;background:var(--wheat-light);border-radius:10px;padding:10px 12px;font-size:12.5px;color:#7A5A17;line-height:1.6;}
+
+  .bottom-nav{
+    position:absolute;bottom:0;left:0;right:0;background:var(--paper);border-top:1px solid var(--line);
+    display:flex;justify-content:space-around;padding:10px 6px 14px;
+  }
+  .nav-item{display:flex;flex-direction:column;align-items:center;gap:3px;color:#A6ADA3;cursor:pointer;flex:1;}
+  .nav-item svg{width:21px;height:21px;}
+  .nav-item span{font-size:10.5px;font-weight:600;}
+  .nav-item.active{color:var(--forest);}
+</style>
+</head>
+<body>
+
+<div class="device">
+  <div class="notch"></div>
+  <span class="lang-tag">हिंदी</span>
+
+  <div class="app-header">
+    <div class="greet-row">
+      <div>
+        <p class="greet-eyebrow">नमस्ते</p>
+        <p class="greet-name">रमेश पाटील</p>
+      </div>
+      <div class="weather-chip">
+        <span class="temp">31°C</span>
+        <span class="cond">आंशिक बादल</span>
+      </div>
+    </div>
+
+    <div class="voice-wrap">
+      <div class="orb-ring" id="orbRing">
+        <button class="orb-btn" id="orbBtn" aria-label="आवाज़ में सवाल पूछें">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1"/><line x1="12" y1="18" x2="12" y2="22"/></svg>
+        </button>
+      </div>
+      <p class="voice-label" id="voiceLabel">दबाएँ और <b>हिंदी में</b> कुछ भी पूछें</p>
+      <div class="voice-answer" id="voiceAnswer">"कल आपके इलाके में शाम 4 बजे के बाद हल्की बारिश की संभावना है — आज कीटनाशक का छिड़काव न करें।"</div>
+    </div>
+  </div>
+
+  <div class="app-body">
+
+    <!-- HOME SCREEN -->
+    <div class="screen active" id="screen-home">
+      <p class="section-title">आज किस चीज़ में मदद चाहिए?</p>
+      <div class="grid">
+        <div class="card" onclick="showScreen('disease')">
+          <div class="icon-badge badge-disease">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C8 6 5 10 5 14a7 7 0 0 0 14 0c0-4-3-8-7-12z"/></svg>
+          </div>
+          <h4>फसल रोग जांच</h4>
+          <p>पत्ती की फोटो लें, तुरंत निदान पाएं</p>
+        </div>
+        <div class="card" onclick="showScreen('weather')">
+          <div class="icon-badge badge-weather">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.5 19a4.5 4.5 0 0 0 0-9 6 6 0 0 0-11.3-2A5 5 0 0 0 6.5 19h11z"/></svg>
+          </div>
+          <h4>मौसम सलाह</h4>
+          <p>7-दिन का पूर्वानुमान और खेती की सलाह</p>
+        </div>
+        <div class="card" onclick="showScreen('fertilizer')">
+          <div class="icon-badge badge-fert">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11z"/><circle cx="12" cy="11" r="2.5"/></svg>
+          </div>
+          <h4>खाद सुझाव</h4>
+          <p>फसल और मिट्टी अनुसार सही मात्रा</p>
+        </div>
+        <div class="card" onclick="showScreen('market')">
+          <div class="icon-badge badge-market">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg>
+          </div>
+          <h4>बाज़ार भाव</h4>
+          <p>ताज़ा मंडी दर और भविष्य का अनुमान</p>
+        </div>
+      </div>
+
+      <p class="section-title">आज की सलाह</p>
+      <div class="tip-strip">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D9A441" stroke-width="2" style="flex-shrink:0;margin-top:1px;"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/></svg>
+        <p>इस हफ्ते नमी बढ़ रही है — कपास की पत्तियों पर <b>पत्ती मरोड़</b> के शुरुआती लक्षण जांचें। रोग जांच आज़माएं।</p>
+      </div>
+    </div>
+
+    <!-- DISEASE SCREEN -->
+    <div class="screen" id="screen-disease">
+      <div class="back-row" onclick="showScreen('home')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+        फसल रोग जांच
+      </div>
+      <div class="upload-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 15l-5-5-6 6"/></svg>
+        <p>प्रभावित पत्ती की साफ फोटो लें<br>या गैलरी से अपलोड करें</p>
+        <button class="btn-primary" onclick="runDiagnosis()">पत्ती स्कैन करें</button>
+      </div>
+      <div class="result-card" id="diseaseResult">
+        <div class="result-head">
+          <h4>अगेती झुलसा रोग पाया गया</h4>
+          <span class="sev-tag">मध्यम</span>
+        </div>
+        <p>मिलान विश्वसनीयता</p>
+        <div class="conf-bar"><div class="conf-fill" id="confFill"></div></div>
+        <p><b>यह क्या है:</b> गर्म व नम मौसम के बाद निचली पत्तियों पर गहरे गोल धब्बे बनाने वाला फफूंद रोग।</p>
+        <p><b>क्या करें:</b> प्रभावित पत्तियां हटाकर नष्ट करें, पौधों के बीच हवा का आवागमन बढ़ाएं, और 48 घंटे में कॉपर आधारित फफूंदनाशक का छिड़काव करें।</p>
+      </div>
+    </div>
+
+    <!-- WEATHER SCREEN -->
+    <div class="screen" id="screen-weather">
+      <div class="back-row" onclick="showScreen('home')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+        मौसम सलाह
+      </div>
+      <div class="weather-hero">
+        <div class="big-temp">31°C</div>
+        <div class="desc">आंशिक बादल · इंदौर क्षेत्र · कल बारिश की संभावना</div>
+        <div class="fday-row">
+          <div class="fday"><div class="d">शुक्र</div>31°</div>
+          <div class="fday"><div class="d">शनि</div>28°</div>
+          <div class="fday"><div class="d">रवि</div>27°</div>
+          <div class="fday"><div class="d">सोम</div>29°</div>
+          <div class="fday"><div class="d">मंगल</div>30°</div>
+        </div>
+      </div>
+      <p class="section-title">खेत के लिए सलाह</p>
+      <div class="advice-list">
+        <div class="adv-item"><div class="dot"></div><p><b>छिड़काव रोकें।</b> शनिवार दोपहर बारिश की संभावना है — कीटनाशक के लिए रविवार तक रुकें।</p></div>
+        <div class="adv-item"><div class="dot"></div><p><b>सिंचाई का सही समय।</b> सोमवार-मंगलवार को मिट्टी की नमी कम रहेगी — सुबह जल्दी सिंचाई करें।</p></div>
+        <div class="adv-item"><div class="dot"></div><p><b>नमी पर नज़र रखें।</b> बारिश के बाद बढ़ी नमी से फफूंद का खतरा बढ़ेगा — सोमवार को पत्तियां फिर जांचें।</p></div>
+      </div>
+    </div>
+
+    <!-- FERTILIZER SCREEN -->
+    <div class="screen" id="screen-fertilizer">
+      <div class="back-row" onclick="showScreen('home')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+        खाद सुझाव
+      </div>
+      <div class="field-row">
+        <label>फसल</label>
+        <select id="cropSelect">
+          <option value="Wheat">गेहूं</option>
+          <option value="Cotton">कपास</option>
+          <option value="Soybean">सोयाबीन</option>
+          <option value="Sugarcane">गन्ना</option>
+        </select>
+      </div>
+      <div class="field-row">
+        <label>मिट्टी का प्रकार</label>
+        <select id="soilSelect">
+          <option>काली मिट्टी</option>
+          <option>दोमट मिट्टी</option>
+          <option>बलुई मिट्टी</option>
+          <option>चिकनी मिट्टी</option>
+        </select>
+      </div>
+      <div class="field-row">
+        <label>खेत का आकार</label>
+        <select id="sizeSelect">
+          <option>1 एकड़</option>
+          <option>2 एकड़</option>
+          <option>5 एकड़</option>
+        </select>
+      </div>
+      <button class="btn-primary" style="width:100%;" onclick="runFertilizer()">सुझाव पाएं</button>
+
+      <div class="fert-result" id="fertResult">
+        <h4>अनुशंसित मात्रा</h4>
+        <div class="npk-grid">
+          <div class="npk-box"><div class="val" id="nVal">60</div><div class="lab">N कि.ग्रा./एकड़</div></div>
+          <div class="npk-box"><div class="val" id="pVal">40</div><div class="lab">P कि.ग्रा./एकड़</div></div>
+          <div class="npk-box"><div class="val" id="kVal">20</div><div class="lab">K कि.ग्रा./एकड़</div></div>
+        </div>
+        <p id="fertNote">नाइट्रोजन को दो भागों में डालें — आधा बुवाई पर, आधा 25 दिन बाद — बेहतर असर के लिए।</p>
+      </div>
+    </div>
+
+    <!-- MARKET SCREEN -->
+    <div class="screen" id="screen-market">
+      <div class="back-row" onclick="showScreen('home')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+        बाज़ार भाव
+      </div>
+      <div class="price-tabs">
+        <div class="ptab active">गेहूं</div>
+        <div class="ptab">सोयाबीन</div>
+        <div class="ptab">कपास</div>
+      </div>
+      <div class="price-card">
+        <div class="price-top">
+          <span class="price-now">₹2,340</span>
+          <span class="price-change">▲ 3.2%</span>
+        </div>
+        <p class="price-sub">प्रति क्विंटल · इंदौर मंडी · आज अपडेट किया गया</p>
+        <div class="chart-row">
+          <div class="bar" style="height:40%;"></div>
+          <div class="bar" style="height:52%;"></div>
+          <div class="bar" style="height:48%;"></div>
+          <div class="bar up" style="height:66%;"></div>
+          <div class="bar up" style="height:74%;"></div>
+          <div class="bar up" style="height:70%;"></div>
+          <div class="bar up" style="height:82%;"></div>
+        </div>
+        <div class="chart-days"><span>सोम</span><span>मंगल</span><span>बुध</span><span>गुरु</span><span>शुक्र</span><span>शनि</span><span>आज</span></div>
+        <div class="forecast-note">कम आवक के चलते अगले दो हफ्तों में भाव में 4–6% और बढ़ोतरी की संभावना है — कुछ दिन रुकने पर बेहतर दाम मिल सकता है।</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="bottom-nav">
+    <div class="nav-item active" onclick="showScreen('home')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
+      <span>होम</span>
+    </div>
+    <div class="nav-item" onclick="showScreen('disease')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="12" cy="13.5" r="3.5"/></svg>
+      <span>स्कैन</span>
+    </div>
+    <div class="nav-item" onclick="document.getElementById('orbBtn').click()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1"/></svg>
+      <span>पूछें</span>
+    </div>
+    <div class="nav-item" onclick="showScreen('market')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/></svg>
+      <span>बाज़ार</span>
+    </div>
+  </div>
+</div>
+
+<script>
+function showScreen(name){
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  document.getElementById('screen-' + name).scrollIntoView({block:'start'});
+}
+
+function runDiagnosis(){
+  const card = document.getElementById('diseaseResult');
+  card.classList.add('show');
+  setTimeout(() => { document.getElementById('confFill').style.width = '87%'; }, 150);
+}
+
+const fertData = {
+  Wheat: {n:60, p:40, k:20, note:"नाइट्रोजन को दो भागों में डालें — आधा बुवाई पर, आधा 25 दिन बाद — बेहतर असर के लिए।"},
+  Cotton: {n:80, p:35, k:35, note:"पोटाश पूरी मात्रा बुवाई पर डालें; नाइट्रोजन को तीन चरणों में बांटें ताकि टिंडे अच्छे बनें।"},
+  Soybean: {n:20, p:50, k:20, note:"सोयाबीन खुद नाइट्रोजन बनाता है — मात्रा कम रखें और बुवाई पर फॉस्फोरस को प्राथमिकता दें।"},
+  Sugarcane: {n:120, p:60, k:60, note:"पूरे सीज़न में तीन बार बांटकर डालें, पकने के करीब पोटाश की मात्रा बढ़ाएं।"}
+};
+function runFertilizer(){
+  const crop = document.getElementById('cropSelect').value;
+  const d = fertData[crop];
+  document.getElementById('nVal').textContent = d.n;
+  document.getElementById('pVal').textContent = d.p;
+  document.getElementById('kVal').textContent = d.k;
+  document.getElementById('fertNote').textContent = d.note;
+  document.getElementById('fertResult').classList.add('show');
+}
+
+const orbBtn = document.getElementById('orbBtn');
+const orbRing = document.getElementById('orbRing');
+const voiceLabel = document.getElementById('voiceLabel');
+const voiceAnswer = document.getElementById('voiceAnswer');
+let listening = false;
+orbBtn.addEventListener('click', () => {
+  listening = !listening;
+  orbRing.classList.toggle('listening', listening);
+  if(listening){
+    voiceLabel.innerHTML = "सुन रहा हूँ<b>...</b>";
+    voiceAnswer.classList.remove('show');
+    setTimeout(() => {
+      if(listening){
+        voiceLabel.innerHTML = "दबाएँ और <b>हिंदी में</b> कुछ भी पूछें";
+        voiceAnswer.classList.add('show');
+        orbRing.classList.remove('listening');
+        listening = false;
+      }
+    }, 1800);
+  } else {
+    voiceLabel.innerHTML = "दबाएँ और <b>हिंदी में</b> कुछ भी पूछें";
+    voiceAnswer.classList.remove('show');
+  }
+});
+</script>
+
+</body>
+</html>
